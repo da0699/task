@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>マック＆ケンタッキー・大クイズ大会</title>
+    <style>
+        body { 
+            font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif; 
+            text-align: center; 
+            background-color: #fff0f0; 
+            margin: 0; 
+            padding: 20px; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .card { 
+            width: 95%;
+            max-width: 850px; 
+            background: white; 
+            padding: 40px; 
+            border-radius: 40px; 
+            border: 12px solid #da291c; 
+            box-shadow: 0 15px 0 #b01c14; 
+        }
+        h1 { 
+            color: #da291c; 
+            font-size: 48px; 
+            margin-top: 0;
+            letter-spacing: 2px;
+        }
+        #genre-badge {
+            font-size: 20px;
+            font-weight: bold;
+            padding: 5px 20px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: inline-block;
+            color: white;
+        }
+        #score-box { 
+            font-size: 26px; 
+            font-weight: bold; 
+            background: #444; 
+            color: white; 
+            display: inline-block; 
+            padding: 10px 30px; 
+            border-radius: 30px;
+            margin-bottom: 20px;
+        }
+        #question { 
+            font-size: 36px; 
+            font-weight: bold; 
+            margin: 30px 0; 
+            color: #333; 
+            line-height: 1.4; 
+        }
+        .options {
+            display: grid;
+            grid-template-columns: 1fr; 
+            gap: 15px;
+        }
+        .choice-btn { 
+            width: 100%; 
+            padding: 22px; 
+            font-size: 26px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            border: 4px solid #ddd; 
+            border-radius: 20px; 
+            background: #fff; 
+            transition: 0.2s;
+            box-shadow: 0 6px 0 #ccc;
+        }
+        .choice-btn:hover { 
+            background: #fffafa; 
+            border-color: #da291c;
+        }
+        #msg { 
+            font-size: 45px; 
+            font-weight: bold; 
+            margin: 25px 0; 
+            height: 60px; 
+        }
+        #next-btn { 
+            width: 100%; 
+            padding: 25px; 
+            background: #da291c; 
+            color: white; 
+            border: none; 
+            border-radius: 20px; 
+            font-size: 32px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            display: none; 
+            box-shadow: 0 8px 0 #a01d14; 
+        }
+    </style>
+</head>
+<body>
+
+<div class="card" id="main-card">
+    <div id="genre-badge">読み込み中</div><br>
+    <h1>くいず大会！</h1>
+    <div id="score-box">0点</div>
+    
+    <div id="question">スタートをおしてね！</div>
+    <div id="choices-area" class="options"></div>
+    <div id="msg"></div>
+    
+    <button id="next-btn">つぎへ すすむ！ ▶</button>
+</div>
+
+<script>
+    const data = [
+        // マクドナルド（10問）
+        { g: "マクドナルド", gc: "#ffbc0d", q: "おもちゃが もらえる セットは？", a: "ハッピーセット", c: ["ハッピーセット", "ラッキーセット", "にこにこセット"] },
+        { g: "マクドナルド", gc: "#ffbc0d", q: "ポテトの 材料（ざいりょう）は？", a: "じゃがいも", c: ["じゃがいも", "さつまいも", "かぼちゃ"] },
+        { g: "マクドナルド", gc: "#ffbc0d", q: "ナゲットの ソース、どっちが ある？", a: "バーベキュー", c: ["マヨネーズ", "チョコ", "バーベキュー"] },
+        { g: "マクドナルド", gc: "#ffbc0d", q: "お店の かんばんの マークは何色？", a: "黄色", c: ["黄色", "青色", "ピンク"] },
+        { g: "マクドナルド", gc: "#ffbc0d", q: "あま〜い アイスの名前は？", a: "ソフトツイスト", c: ["チョコケーキ", "ソフトツイスト", "ポップコーン"] },
+        { g: "マクドナルド", gc: "#ffbc0d", q: "マフィンを たべられるのは いつ？", a: "あさ", c: ["あさ", "ひる", "よる"] },
+        { g: "マクドナルド", gc: "#ffbc0d", q: "お肉を パンではさんだ たべものは？", a: "ハンバーガー", c: ["サンドイッチ", "ハンバーガー", "おにぎり"] },
+        { g: "マクドナルド", gc: "#ffbc0d", q: "ドリンクの カップにかいてあるマークは？", a: "Mのマーク", c: ["Mのマーク", "星のマーク", "ニコニコマーク"] },
+        { g: "マクドナルド", gc: "#ffbc0d", q: "たまごが はいっている バーガーは？", a: "エグチ", c: ["エグチ", "ハンバーガー", "ポテト"] },
+        { g: "マクドナルド", gc: "#ffbc0d", q: "一番 お肉が 大きいのは どれ？", a: "ビッグマック", c: ["チーズバーガー", "ビッグマック", "ハンバーガー"] },
+        
+        // ケンタッキー（10問）
+        { g: "ケンタッキー", gc: "#e4002b", q: "ケンタッキーの メイン料理は なに？", a: "チキン", c: ["チキン", "ピザ", "おすし"] },
+        { g: "ケンタッキー", gc: "#e4002b", q: "お店の まえに 立っている おじいさんは？", a: "カーネル・サンダース", c: ["カーネル・サンダース", "ドナルド", "サンタクロース"] },
+        { g: "ケンタッキー", gc: "#e4002b", q: "おじいさんが きている 服の色は？", a: "白", c: ["赤", "白", "青"] },
+        { g: "ケンタッキー", gc: "#e4002b", q: "チキンが たくさん入っている 入れ物は？", a: "バーレル", c: ["ボックス", "バーレル", "バケツ"] },
+        { g: "ケンタッキー", gc: "#e4002b", q: "パイ生地でお肉を包んだ、冬に人気のメニューは？", a: "ポットパイ", c: ["ポットパイ", "アップルパイ", "ミートパイ"] },
+        { g: "ケンタッキー", gc: "#e4002b", q: "ハチミツをかけて食べる、まあるいパンは？", a: "ビスケット", c: ["ドーナツ", "ビスケット", "クッキー"] },
+        { g: "ケンタッキー", gc: "#e4002b", q: "チキンを はさんだ バーガーの名前は？", a: "フィレバーガー", c: ["フィレバーガー", "チーズバーガー", "テリヤキバーガー"] },
+        { g: "ケンタッキー", gc: "#e4002b", q: "ケンタッキーの チキンの味は 何種類のスパイス？", a: "11種類", c: ["3種類", "11種類", "100種類"] },
+        { g: "ケンタッキー", gc: "#e4002b", q: "おじいさんが かけている ものは？", a: "めがね", c: ["めがね", "ぼうし", "マスク"] },
+        { g: "ケンタッキー", gc: "#e4002b", q: "ケンタッキーが 生まれた 国はどこ？", a: "アメリカ", c: ["日本", "中国", "アメリカ"] }
+    ];
+
+    let idx = 0;
+    let score = 0;
+
+    const qElm = document.getElementById("question");
+    const cElm = document.getElementById("choices-area");
+    const mElm = document.getElementById("msg");
+    const nBtn = document.getElementById("next-btn");
+    const sElm = document.getElementById("score-box");
+    const gElm = document.getElementById("genre-badge");
+
+    function load() {
+        mElm.textContent = "";
+        nBtn.style.display = "none";
+        cElm.innerHTML = "";
+        
+        const item = data[idx];
+        gElm.textContent = item.g;
+        gElm.style.backgroundColor = item.gc;
+        qElm.textContent = (idx + 1) + "もんめ： " + item.q;
+        sElm.textContent = `${score}点`;
+
+        const choices = [...item.c].sort(() => Math.random() - 0.5);
+
+        choices.forEach(choice => {
+            const btn = document.createElement("button");
+            btn.className = "choice-btn";
+            btn.textContent = choice;
+            btn.onclick = () => check(choice);
+            cElm.appendChild(btn);
+        });
+    }
+
+    function check(choice) {
+        const item = data[idx];
+        const buttons = document.querySelectorAll(".choice-btn");
+        buttons.forEach(b => b.disabled = true);
+
+        if (choice === item.a) {
+            score += 10;
+            mElm.textContent = "⭕ 正解！";
+            mElm.style.color = "#da291c";
+        } else {
+            mElm.textContent = "❌ 残念！";
+            mElm.style.color = "#444";
+        }
+        
+        sElm.textContent = `${score}点`;
+        nBtn.style.display = "block";
+    }
+
+    nBtn.onclick = () => {
+        idx++;
+        if (idx < data.length) {
+            load();
+        } else {
+            gElm.style.display = "none";
+            qElm.textContent = "全部おわったよ！";
+            cElm.innerHTML = "<div style='font-size:80px'>🍔🍟🍗✨</div>";
+            mElm.textContent = `さいごの点数：${score}点！`;
+            nBtn.textContent = "もういっかい遊ぶ";
+            nBtn.onclick = () => location.reload();
+        }
+    };
+
+    window.onload = load;
+</script>
+
+</body>
+</html>
